@@ -31,7 +31,7 @@
     if (!sidebar) return;
     sidebar.innerHTML = `
     <div class="sidebar-logo">
-      <div class="logo-mark">织</div>
+      <div class="logo-mark" aria-hidden="true"><svg width="23" height="23" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M5 4v11a5 5 0 0 0 5 5h9M19 4v5a5 5 0 0 1-5 5H5M5 9h9a5 5 0 0 1 5 5v6"/></svg></div>
       <span class="logo-text">AI 小织</span>
       <button class="sidebar-toggle" type="button" aria-label="收起侧边栏" aria-expanded="true" aria-controls="sharedSidebarContent">
         <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="3" width="18" height="18" rx="2"/><path d="M9 3v18"/><path class="sidebar-toggle-chevron" d="m16 9-3 3 3 3"/></svg>
@@ -44,25 +44,6 @@
     </a>
 
     <div class="sidebar-body" id="sharedSidebarContent">
-
-      <!-- History -->
-      <div class="sidebar-section">
-        <div class="sidebar-section-heading">
-          <div class="sidebar-section-label">最近对话</div>
-          <button class="history-refresh-btn" id="historyRefreshBtn" type="button" title="刷新最近对话" aria-label="刷新最近对话">
-            <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M20 11a8.1 8.1 0 0 0-15.5-2M4 5v4h4"/><path d="M4 13a8.1 8.1 0 0 0 15.5 2M20 19v-4h-4"/></svg>
-          </button>
-        </div>
-        <div id="recentChats">
-          <a class="history-item" data-chat="suggestion">B0GWTWVWYF 广告诊断</a>
-          <a class="history-item" data-chat="analysis">Q2 广告整体复盘</a>
-          <a class="history-item" data-chat="analysis">美国站 5月投放分析</a>
-          <a class="history-item" data-chat="suggestion">B0CRXXX 建议报告</a>
-        </div>
-        <div class="history-refresh-status" id="historyRefreshStatus" aria-live="polite"></div>
-      </div>
-
-      <div class="sidebar-divider"></div>
 
       <!-- Nav -->
       <a class="nav-item" id="nav-ops" data-route="operations">
@@ -86,18 +67,37 @@
         连接器
       </a>
 
+      <div class="sidebar-divider"></div>
+
+      <!-- History -->
+      <div class="sidebar-section">
+        <div class="sidebar-section-heading">
+          <div class="sidebar-section-label">最近对话</div>
+          <button class="history-refresh-btn" id="historyRefreshBtn" type="button" title="刷新最近对话" aria-label="刷新最近对话">
+            <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M20 11a8.1 8.1 0 0 0-15.5-2M4 5v4h4"/><path d="M4 13a8.1 8.1 0 0 0 15.5 2M20 19v-4h-4"/></svg>
+          </button>
+        </div>
+        <div id="recentChats">
+          <a class="history-item" data-chat="suggestion">B0GWTWVWYF 广告诊断</a>
+          <a class="history-item" data-chat="analysis">Q2 广告整体复盘</a>
+          <a class="history-item" data-chat="analysis">美国站 5月投放分析</a>
+          <a class="history-item" data-chat="suggestion">B0CRXXX 建议报告</a>
+        </div>
+        <div class="history-refresh-status" id="historyRefreshStatus" aria-live="polite"></div>
+      </div>
+
     </div>
 
     <!-- Footer -->
     <div class="sidebar-footer">
-      <a class="nav-item" id="nav-settings" data-route="settings">
-        <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 0 1-2.83 2.83l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 0 1-4 0v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 0 1-2.83-2.83l.06-.06A1.65 1.65 0 0 0 4.68 15a1.65 1.65 0 0 0-1.51-1H3a2 2 0 0 1 0-4h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 0 1 2.83-2.83l.06.06A1.65 1.65 0 0 0 9 4.68a1.65 1.65 0 0 0 1-1.51V3a2 2 0 0 1 4 0v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 0 1 2.83 2.83l-.06.06A1.65 1.65 0 0 0 19.4 9a1.65 1.65 0 0 0 1.51 1H21a2 2 0 0 1 0 4h-.09a1.65 1.65 0 0 0-1.51 1z"/></svg>
-        设置
-      </a>
       <a class="user-card" data-route="profile" data-usage-tip="今日积分：126 / 200 · 点击查看使用情况" aria-label="查看个人使用情况">
         <div class="user-avatar">杨</div>
         <span class="user-name">杨修瑛</span>
         <span class="user-usage-dot" aria-hidden="true"></span>
+      </a>
+      <a class="nav-item" id="nav-settings" data-route="settings">
+        <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 0 1-2.83 2.83l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 0 1-4 0v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 0 1-2.83-2.83l.06-.06A1.65 1.65 0 0 0 4.68 15a1.65 1.65 0 0 0-1.51-1H3a2 2 0 0 1 0-4h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 0 1 2.83-2.83l.06.06A1.65 1.65 0 0 0 9 4.68a1.65 1.65 0 0 0 1-1.51V3a2 2 0 0 1 4 0v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 0 1 2.83 2.83l-.06.06A1.65 1.65 0 0 0 19.4 9a1.65 1.65 0 0 0 1.51 1H21a2 2 0 0 1 0 4h-.09a1.65 1.65 0 0 0-1.51 1z"/></svg>
+        设置
       </a>
     </div>
   `;
@@ -120,7 +120,7 @@
       link.title = label;
     });
     function syncSidebarLinks() {
-      sidebar.querySelectorAll('a[href]').forEach(link => {
+      document.querySelectorAll('.sidebar a[href], [data-shared-navigation][href]').forEach(link => {
         const url = new URL(link.href);
         url.searchParams.set('sidebar', collapsed ? 'collapsed' : 'expanded');
         link.href = url.href;

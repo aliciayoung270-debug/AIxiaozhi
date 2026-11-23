@@ -1,8 +1,8 @@
 # AI 小织 · 统一设计与开发规范
 
-> 风格基调：温暖有机 · 高端克制 · 去科技感  
-> 参考来源：Reflow (reflow.ai)  
-> 最后更新：2026-10-23
+> 风格基调：简洁科技 · 清晰高效 · 暖白与中性灰  
+> 视觉方向：白色工作面、暖白侧栏与炭黑强调，参考小织技能库截图  
+> 最后更新：2026-11-23
 > 本文件合并原 DESIGN_SYSTEM.md、design.md、DEV_CONSTRAINTS.md，是项目设计与页面开发的唯一规范入口。
 
 ---
@@ -11,7 +11,7 @@
 ## 0. Agent 必须遵守的工作规则
 
 - 每次设计、新建、修改页面或共享组件前，必须先阅读本文件，再检查根目录 `shared.css`、`sidebar.js` 和相关现有页面，沿用已有视觉与交互模式。
-- 所有小织产品页面必须保持同一风格：温暖有机、高端克制、去科技感。不得自行引入另一套配色、字体、图标、组件库或布局语言；不得以“优化”之名单独重做某个页面的视觉体系。
+- 所有小织产品页面必须保持同一风格：简洁科技、清晰高效、暖白与中性灰。不得自行引入另一套配色、字体、图标、组件库或布局语言；不得以“优化”之名单独重做某个页面的视觉体系。
 - 色彩、字号、字重、行高、间距、圆角、阴影和动效参数必须使用共享变量。所有页面引用根目录 `shared.css`，页面样式只负责业务独有布局，不得覆盖共享侧边栏或制造同名组件的不同外观。
 - 本文数值是设计目标，不代表 `shared.css` 已全部实现。使用变量前必须确认定义存在；缺少时先在 `shared.css` 的 `:root` 中补充语义明确的共享变量，再引用，不得在页面中写死或使用未定义变量。
 - 新组件先查找可复用实现；确需新增时，先确定共享样式和交互，再接入页面。同类按钮、输入框、筛选器、卡片、表格和弹层在不同页面必须一致。
@@ -28,37 +28,37 @@
 ```css
 :root {
   /* --- 背景层 --- */
-  --color-bg-base:      #F0EDE6;   /* 页面底色，暖奶白 */
-  --color-bg-surface:   #F7F4EF;   /* 卡片、面板背景 */
-  --color-bg-sunken:    #E8E3DA;   /* 内嵌区域、输入框底色 */
-  --color-bg-sidebar:   #EDEAE3;   /* 侧边栏背景 */
+  --color-bg-base:      #FFFFFF;   /* 页面底色，白色 */
+  --color-bg-surface:   #FFFFFF;   /* 卡片、面板背景 */
+  --color-bg-sunken:    #F7F7F7;   /* 内嵌区域、输入框底色 */
+  --color-bg-sidebar:   #FBFAF9;   /* 侧边栏背景 */
 
   /* --- 文字层 --- */
-  --color-text-primary:   #2E2B28;   /* 标题、正文主色 */
-  --color-text-secondary: #4A4A46;   /* 次级说明文字 */
-  --color-text-tertiary:  #7A7872;   /* 弱文字、占位符 */
-  --color-text-disabled:  #B0ABA4;   /* 禁用态文字 */
-  --color-text-inverse:   #F0EDE6;   /* 深色背景上的文字 */
+  --color-text-primary:   #1E1E1D;   /* 标题、正文主色 */
+  --color-text-secondary: #525251;   /* 次级说明文字 */
+  --color-text-tertiary:  #646464;   /* 弱文字、占位符 */
+  --color-text-disabled:  #737372;   /* 禁用态文字 */
+  --color-text-inverse:   #FFFFFF;   /* 深色背景上的文字 */
 
   /* --- 强调色 (Accent) --- */
-  --color-accent:         #B07860;   /* 赭铜，主要强调色 */
-  --color-accent-hover:   #9A6752;   /* hover 加深 */
-  --color-accent-subtle:  #E8D5CA;   /* 浅色强调背景 */
+  --color-accent:         #1E1E1D;   /* 炭黑，主要强调色 */
+  --color-accent-hover:   #383837;   /* hover 加深 */
+  --color-accent-subtle:  #EEEDEC;   /* 浅色强调背景 */
 
   /* --- 边框 & 分隔线 --- */
-  --color-border-default: #D4CFC8;   /* 默认边框 */
-  --color-border-subtle:  #E5E1DB;   /* 轻边框 */
-  --color-border-strong:  #B0ABA4;   /* 强边框 */
+  --color-border-default: #DAD9D8;   /* 默认边框 */
+  --color-border-subtle:  #F1F0EF;   /* 轻边框 */
+  --color-border-strong:  #737372;   /* 强边框 */
 
   /* --- 功能色 --- */
-  --color-navy:    #0D1B2E;   /* 深海军蓝，用于深色区块/强调 */
-  --color-charcoal:#2E2B28;   /* 深炭色，深色按钮 */
+  --color-navy:    #3F3F3E;   /* 炭灰，用于深色区块/强调 */
+  --color-charcoal:var(--color-accent);   /* 炭黑（兼容变量），主要按钮 */
 
   /* --- 语义色 --- */
-  --color-success: #5C7A5F;   /* 暖绿，成功 */
-  --color-warning: #B07428;   /* 暖琥珀，警告 */
-  --color-error:   #A0443A;   /* 暖红，错误 */
-  --color-info:    #3D5A6B;   /* 深石板蓝，信息 */
+  --color-success: #15805B;   /* 成功 */
+  --color-warning: #A7650A;   /* 警告 */
+  --color-error:   #C13F45;   /* 错误 */
+  --color-info:    #626260;   /* 信息 */
 }
 ```
 
@@ -83,18 +83,16 @@
 
 ```css
 :root {
-  /* 标题：衬线字体，营造高端感 */
-  --font-serif: 'Playfair Display', 'Noto Serif SC', Georgia, serif;
-
-  /* 正文 & UI：无衬线，清晰易读 */
-  --font-sans: 'Hanken Grotesk', 'Noto Sans SC', -apple-system, sans-serif;
+  /* 标题与 UI 统一使用本机无衬线字体 */
+  --font-sans: -apple-system, BlinkMacSystemFont, "Segoe UI", "PingFang SC", "Microsoft YaHei", sans-serif;
+  --font-serif: var(--font-sans); /* 兼容旧引用 */
 
   /* 代码/数据 */
-  --font-mono: 'JetBrains Mono', 'Fira Code', monospace;
+  --font-mono: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
 }
 ```
 
-> 规则：**大标题用衬线**，正文、按钮、标签、导航一律用无衬线。
+> 规则：**标题、正文、按钮、标签、导航统一用无衬线**，数值使用等宽数字；代码和标识符按需用等宽字体。
 
 ### 2.2 字号梯度
 
@@ -108,7 +106,7 @@
   --text-2xl:  24px;   /* 页面标题 */
   --text-3xl:  32px;   /* Hero 副标题 */
   --text-4xl:  40px;   /* Hero 主标题 */
-  --text-5xl:  52px;   /* 超大展示标题（衬线） */
+  --text-5xl:  48px;   /* 超大展示标题（无衬线） */
 }
 ```
 
@@ -158,8 +156,8 @@
 :root {
   --radius-sm:   6px;    /* 标签、徽章 */
   --radius-md:   10px;   /* 按钮、输入框 */
-  --radius-lg:   16px;   /* 卡片 */
-  --radius-xl:   24px;   /* 大卡片、模态框 */
+  --radius-lg:   12px;   /* 卡片 */
+  --radius-xl:   16px;   /* 大卡片、模态框 */
   --radius-full: 9999px; /* 圆形按钮、头像 */
 }
 ```
@@ -168,15 +166,15 @@
 
 ## 5. 阴影系统
 
-克制的阴影，使用暖色调（非冷灰）：
+静态面板使用轻边框，不叠加阴影；浮层与抽屉使用克制的冷色阴影：
 
 ```css
 :root {
-  --shadow-xs: 0 1px 2px rgba(46, 43, 40, 0.06);
-  --shadow-sm: 0 2px 8px rgba(46, 43, 40, 0.08);
-  --shadow-md: 0 4px 16px rgba(46, 43, 40, 0.10);
-  --shadow-lg: 0 8px 32px rgba(46, 43, 40, 0.12);
-  --shadow-xl: 0 16px 48px rgba(46, 43, 40, 0.16);
+  --shadow-xs: 0 1px 2px rgb(30 30 29 / 4%);
+  --shadow-sm: 0 2px 6px rgb(30 30 29 / 5%);
+  --shadow-md: 0 8px 24px rgb(30 30 29 / 8%);
+  --shadow-lg: 0 20px 56px rgb(30 30 29 / 14%);
+  --shadow-xl: var(--shadow-lg);
 }
 ```
 
@@ -187,7 +185,7 @@
 ```css
 :root {
   --sidebar-width: 256px;
-  --topbar-height: 56px;
+  --topbar-height: 64px;
   --content-padding: var(--space-8);   /* 主内容区内边距 32px */
   --content-max-width: 1200px;
 }
@@ -211,7 +209,7 @@
 
 - 高度：大 `44px` / 默认 `36px` / 小 `28px`
 - 圆角：`--radius-md`（10px）
-- 过渡：`all 150ms ease`
+- 过渡：仅对颜色、背景和边框做 `--duration-fast` 过渡，禁止 `transition: all`
 
 ### 7.2 输入框
 
@@ -225,9 +223,8 @@
 
 - 背景：`--color-bg-surface`
 - 边框：`1px solid var(--color-border-subtle)`
-- 圆角：`--radius-lg`（16px）
-- 阴影：`--shadow-sm`
-- hover：`--shadow-md` + `transform: translateY(-2px)`，过渡 `200ms ease`
+- 圆角：`--radius-lg`（12px）
+- 静态卡片不叠加阴影；hover 使用强调色边框，卡片本身保持静止。
 
 ### 7.4 侧边栏
 
@@ -235,13 +232,13 @@
 - 宽度：`256px`
 - 右边框：`1px solid var(--color-border-subtle)`
 - 导航项高度：`40px`，圆角 `--radius-md`
-- 激活态：背景 `--color-bg-sunken`，文字 `--color-text-primary`
+- 激活态：背景 `--color-accent-subtle`，文字 `--color-accent-hover`
 
 ### 7.5 对话气泡
 
 - 用户消息：右对齐，背景 `--color-charcoal`，文字 `--color-text-inverse`
 - AI 消息：左对齐，背景 `--color-bg-surface`，边框 `--color-border-subtle`
-- 圆角：`--radius-xl`（24px）
+- 圆角：`--radius-xl`（16px）
 - 内边距：`12px 16px`
 
 ---
@@ -250,20 +247,22 @@
 
 ```css
 :root {
-  --duration-fast:   100ms;
+  --duration-fast:   140ms;
   --duration-normal: 200ms;
-  --duration-slow:   350ms;
+  --duration-slow:   320ms;
 
-  --ease-default:    ease;
-  --ease-in-out:     cubic-bezier(0.4, 0, 0.2, 1);
-  --ease-spring:     cubic-bezier(0.34, 1.56, 0.64, 1);   /* 弹性，用于出现动画 */
+  --ease-default: var(--ease-in-out);
+  --ease-in-out: cubic-bezier(.16,1,.3,1);
+  --ease-spring: var(--ease-in-out); /* 旧引用兼容，不使用弹跳 */
 }
 ```
 
-- hover 状态：`150ms ease`
-- 面板展开/收起：`250ms ease-in-out`
-- 模态框出现：`300ms ease-spring`
-- 页面切换淡入：`200ms ease`
+- hover 与即时反馈：`--duration-fast`（140ms）。
+- 标签内容变化：`--duration-normal`（200ms），仅淡入变化内容，导航外壳保持稳定。
+- 抽屉展开与模板带入：`--duration-slow`（320ms），使用 `--ease-in-out`。
+- 模板带入输入框时给出短暂浅灰背景反馈与可读状态提示，不循环播放。
+- 系统启用 `prefers-reduced-motion: reduce` 时取消位移和非必要动画，保持即时状态反馈。
+- 不引入动效库；使用 CSS 与 Web Animations API；不对页面加载编排长动画。
 
 ---
 
@@ -374,6 +373,8 @@
 
 ### 11.2 导航与当前页
 
+- 展开侧栏时，新建对话下方依次放置功能入口与最近对话，用户入口与设置齿轮在侧栏底部同一行，齿轮位于右侧。
+
 | 导航项 | 目标页面 |
 |------|------|
 | 新建对话 | `index.html` |
@@ -410,7 +411,7 @@
 
 ## 12. 开发接入约定
 
-- 字体统一通过 `shared.css` 的 Google Fonts 引入 Playfair Display、Hanken Grotesk、Noto Sans SC、Noto Serif SC，避免逐页重复加载。
+- 字体统一使用 `shared.css` 中的本机无衬线字体栈；不依赖外部字体请求。`--font-serif` 仅作为旧页面兼容别名，指向 `--font-sans`。
 - 沿用项目已有组件实现；使用 Element Plus 时统一主题为共享强调色，不能泄露默认主题。不得仅为新增页面另行引入组件库。
 - 仅本地开发，不推送 GitHub，除非用户明确要求。
 - 初始化必须兼容脚本在 DOM 就绪前后加载；涉及侧边栏节点的逻辑必须在共享侧边栏完成挂载后执行，不得依赖偶然的加载时序。
@@ -468,3 +469,23 @@
 - [ ] 外部点击、Esc、切换筛选及重置均按规则关闭浮层。
 - [ ] 初始化使用 DOM 就绪保护，共享组件相关逻辑在挂载后执行，无控制台错误。
 - [ ] 修改共享资源时已复查受影响页面，交付时说明实际检查结果和未验证项。
+
+
+## 14. 浅色科技主题补充
+
+- 所有设计值和业务别名在 `shared.css` 中集中维护；运营中心与设置页不得再声明本地主题。
+- `design.js` 负责共享操作反馈、减少动态效果及设置页自定义筛选器，不接管业务逻辑。
+- 功能状态的浅底使用 `--color-success-subtle`、`--color-warning-subtle`、`--color-error-subtle`、`--color-info-subtle`；遮罩使用 `--color-overlay`。
+- 主操作使用 `--color-accent`，悬停使用 `--color-accent-hover`；兼容变量 `--color-charcoal` 指向炭黑。
+- 共享导航保留 256px / 64px 两档宽度。窄屏仍使用覆盖式展开；表格在自身区域横向滚动。
+- `DESIGN.md` 仅索引本规范与已实现的 token；产品事实见 `PRODUCT.md`，不得建立第二套视觉权威。
+
+
+## 15. 列表页顶部统一规范
+
+- 运营中心、技能库、定时任务统一采用技能库的标题区结构：`.page-header`、`.page-title`、`.page-subtitle`，下接 `.tabs-bar > .tabs` 和 `.tab-divider`。
+- 标题使用 24px、600 字重，标题区顶部内边距 24px，左右内边距 32px，标签行顶部间距 12px。宽度 ≤680px 时标题用 20px，顶部和左右内边距用 16px，隐藏通用副标题。参数集中于 `shared.css`。
+- 标签统一使用浅灰底分段控件、白色选中项；筛选放在标签行右侧，主操作也可放在标题区右侧，与标题垂直居中。窄屏允许整组换行。
+- 页面不得额外叠加另一条重复标题顶栏；页面样式不得覆盖共享标题和标签的视觉定义。
+- 普通说明、待处理状态和自定义标记使用中性灰或信息色。分类图表使用共享图表色区分类别，趋势图可使用与序列含义对应的状态色。琥珀色用于关注或警告。
+- 数据摘要用 18–20px 数值与紧凑卡片，优先保留首屏的结果或任务行。标题、标签、摘要和列表共享左右边线，同一行的图标、文案与按钮垂直对齐。

@@ -20,3 +20,9 @@ venv/
 !.env.sample
 *.pem
 *.key
+
+# Impeccable local review evidence and decision runtime
+.impeccable/review/
+.impeccable/questions/
+.impeccable/mocks/
+.impeccable/config.local.json

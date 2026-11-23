@@ -4,9 +4,28 @@
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
   <title>AI 小织</title>
-  <link rel="stylesheet" href="shared.css?v=20261023-sidebar">
+  <link rel="stylesheet" href="shared.css?v=20261123-home">
   <link rel="stylesheet" href="requirements/conversation-demos/demo.css">
-  <script src="sidebar.js?v=20261023-sidebar" defer></script>
+  <script src="sidebar.js?v=20261117-design" defer></script>
+  <script src="design.js?v=20261117" defer></script>
+  <style>
+    #welcomeView > .welcome-body {
+      justify-content: safe center;
+    }
+    .greeting-intro {
+      display: grid;
+      margin-top: var(--space-2);
+      color: var(--color-text-secondary);
+      font-size: var(--text-sm);
+      line-height: var(--leading-normal);
+    }
+    .greeting-intro > span { grid-area: 1 / 1; }
+    .greeting-intro.is-typing .greeting-intro-text { opacity: 0; }
+    @media (prefers-reduced-motion: reduce) {
+      .greeting-intro.is-typing .greeting-intro-text { opacity: 1; }
+      .greeting-intro-preview { display: none; }
+    }
+  </style>
 </head>
 <body>
 <div class="app">
@@ -21,39 +40,41 @@
     <div class="view welcome-view" id="welcomeView">
       <div class="welcome-body">
         <div class="greeting-line">
-          <p class="greeting-eyebrow" id="greetingEyebrow">早上好</p>
-          <h1 class="greeting-headline" id="greetingName">杨修瑛</h1>
-          <p class="greeting-sub">从一个问题开始，让数据给出答案</p>
+          <h1 class="greeting-headline"><span id="greetingEyebrow">早上好</span>，<span id="greetingName">杨修瑛</span></h1>
+          <p class="greeting-intro">
+            <span class="greeting-intro-text">我可以帮你诊断商品表现、复盘活动、分析搜索词和整理报告</span>
+            <span class="greeting-intro-preview" aria-hidden="true"></span>
+          </p>
         </div>
 
-          <div class="prompt-workbench">
+        <div class="prompt-workbench">
           <div class="input-bar welcome-composer">
             <button class="input-btn" title="添加附件" aria-label="添加附件">
-            <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M21.44 11.05l-9.19 9.19a6 6 0 0 1-8.49-8.49l9.19-9.19a4 4 0 0 1 5.66 5.66l-9.2 9.19a2 2 0 0 1-2.83-2.83l8.49-8.48"/></svg>
+            <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 5v14M5 12h14"/></svg>
             </button>
-            <textarea id="welcomeInput" rows="3" placeholder="输入 ASIN、商品或想分析的问题…"></textarea>
+            <textarea id="welcomeInput" rows="1" aria-label="输入分析问题" placeholder="输入问题，或粘贴 ASIN、广告活动名称"></textarea>
+            <span class="composer-status" id="templateStatus" role="status" aria-live="polite"></span>
             <button class="input-btn send" id="welcomeSend" onclick="handleWelcomeSend()" title="发送" aria-label="发送">
-            <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><line x1="22" y1="2" x2="11" y2="13"/><polygon points="22 2 15 22 11 13 2 9 22 2"/></svg>
+            <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 19V5m-7 7 7-7 7 7"/></svg>
             </button>
           </div>
 
-          <div class="prompt-categories" role="tablist" aria-label="Prompt 模板分类">
-            <button class="prompt-category active" data-category="featured" role="tab" aria-selected="true">精选</button>
-            <button class="prompt-category" data-category="market" role="tab" aria-selected="false">市场分析</button>
-            <button class="prompt-category" data-category="competitor" role="tab" aria-selected="false">竞品分析</button>
-            <button class="prompt-category" data-category="ads" role="tab" aria-selected="false">广告分析</button>
+          <div class="prompt-navigation">
+            <div class="prompt-categories" role="group" aria-label="分析模板分类">
+              <button type="button" class="prompt-category active" data-category="featured" aria-pressed="true">精选</button>
+              <button type="button" class="prompt-category" data-category="market" aria-pressed="false">市场分析</button>
+              <button type="button" class="prompt-category" data-category="competitor" aria-pressed="false">竞品分析</button>
+              <button type="button" class="prompt-category" data-category="ads" aria-pressed="false">广告分析</button>
+            </div>
+            <a class="prompt-category prompt-skills-link" href="skills.html" data-shared-navigation>全部技能</a>
           </div>
 
           <section class="prompt-library" aria-labelledby="promptLibraryTitle">
-            <div class="prompt-library-heading">
-              <div>
-                <h2 id="promptLibraryTitle">精选模板</h2>
-                <p id="promptLibraryDesc">高频分析场景，一键带入后可继续编辑</p>
-              </div>
-              <span class="prompt-count" id="promptCount"></span>
+            <div class="prompt-library-header">
+              <h2 class="prompt-library-heading" id="promptLibraryTitle">分析模板</h2>
+              <a class="prompt-library-link" href="requirements/conversation-demos/prototype.html">演示场景库</a>
             </div>
             <div class="prompt-grid" id="promptGrid"></div>
-            <div class="demo-entry"><a class="demo-button" href="requirements/conversation-demos/prototype.html">演示场景库</a></div>
           </section>
         </div>
       </div>
@@ -78,12 +99,12 @@
 
           <div class="input-wrap">
             <div class="input-bar">
-              <button class="input-btn" title="附件">
-                <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M21.44 11.05l-9.19 9.19a6 6 0 0 1-8.49-8.49l9.19-9.19a4 4 0 0 1 5.66 5.66l-9.2 9.19a2 2 0 0 1-2.83-2.83l8.49-8.48"/></svg>
+              <button class="input-btn" title="添加附件" aria-label="添加附件">
+                <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 5v14M5 12h14"/></svg>
               </button>
               <textarea id="chatTextarea" rows="1" placeholder="继续提问…"></textarea>
-              <button class="input-btn send" onclick="handleChatSend()" title="发送">
-                <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><line x1="22" y1="2" x2="11" y2="13"/><polygon points="22 2 15 22 11 13 2 9 22 2"/></svg>
+              <button class="input-btn send" onclick="handleChatSend()" title="发送" aria-label="发送">
+                <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 19V5m-7 7 7-7 7 7"/></svg>
               </button>
             </div>
           </div>
@@ -114,7 +135,7 @@
             </div>
           </header>
           <div class="artifact-canvas">
-            <iframe id="artifactFrame" title="产物实时预览" src="demo/飞阅定制/prototype.html"></iframe>
+            <iframe id="artifactFrame" title="产物实时预览" src="about:blank"></iframe>
             <section class="excel-preview hidden" id="excelPreview" aria-label="父 ASIN 预警明细 Excel 预览">
               <div class="excel-ribbon">
                 <span class="excel-ribbon-brand">父 ASIN 预警明细</span>
@@ -150,6 +171,6 @@
 <script src="requirements/scheduled-tasks/session.js?v=20261023"></script>
 <script src="requirements/conversation-demos/scenarios.js"></script>
 <script src="requirements/conversation-demos/session.js"></script>
-<script src="shared.js?v=20261023-demos"></script>
+<script src="shared.js?v=20261123-greeting"></script>
 </body>
 </html>

@@ -11,75 +11,50 @@ function initGreeting() {
   const name    = document.getElementById('greetingName');
   if (eyebrow) eyebrow.textContent = getGreeting();
   if (name)    name.textContent    = '杨修瑛';
-}
 
-/* ─── Greeting typewriter ─────────────────────────────────── */
-function initGreetingTypewriter() {
-  const el = document.querySelector('.greeting-sub');
-  if (!el) return;
+  const intro = document.querySelector('.greeting-intro');
+  const reducedMotion = matchMedia('(prefers-reduced-motion: reduce)');
+  if (!intro || reducedMotion.matches) return;
 
-  const fullText = el.textContent;
-  const charDelay = 120;     // ms per character
-  const pauseDelay = 3000;   // 3s pause after full text shown
-
-  function type() {
-    el.textContent = '';
-    let i = 0;
-
-    function addChar() {
-      if (i < fullText.length) {
-        el.textContent += fullText[i];
-        i++;
-        setTimeout(addChar, charDelay);
-      } else {
-        setTimeout(type, pauseDelay);
-      }
+  const fullText = intro.querySelector('.greeting-intro-text').textContent;
+  const preview = intro.querySelector('.greeting-intro-preview');
+  let length = 1;
+  preview.textContent = fullText.slice(0, length);
+  intro.classList.add('is-typing');
+  const timer = setInterval(() => {
+    length += 1;
+    if (length >= fullText.length || reducedMotion.matches) {
+      clearInterval(timer);
+      intro.classList.remove('is-typing');
+      preview.textContent = '';
+      return;
     }
-
-    addChar();
-  }
-
-  type();
+    preview.textContent = fullText.slice(0, length);
+  }, 55);
 }
 
 /* ─── Prompt templates ───────────────────────────────────── */
 const promptTemplates = {
-  featured: {
-    title: '精选模板',
-    desc: '高频分析场景，一键带入后可继续编辑',
-    items: [
-      { title: '商品全景诊断', icon: 'spark', desc: '从市场、竞品到广告表现，快速定位增长机会', prompt: '请对【ASIN】做一次全景诊断，站点为【站点】，时间范围为【时间范围】。请从市场趋势、类目竞争、核心竞品、Listing 表现和广告效率五个方面分析，先给出关键结论，再列出问题优先级与未来 30 天可执行行动计划。' },
-      { title: '市场机会扫描', icon: 'trend', desc: '判断市场规模、趋势与可切入的细分机会', prompt: '请分析【类目/关键词】在【站点】的市场机会，时间范围为【时间范围】。请覆盖市场规模与增速、季节性、价格带、头部集中度、消费者核心需求及潜在细分机会，并给出进入建议与主要风险。' },
-      { title: '广告健康检查', icon: 'chart', desc: '发现预算浪费与可放量的广告机会', prompt: '请诊断【ASIN/广告活动】在【站点】过去【时间范围】的广告健康度。重点分析花费、销售额、ACOS、ROAS、CTR、CVR、预算利用率和搜索词质量，区分需要止损与值得放量的对象，并输出按优先级排序的优化动作。' }
-    ]
-  },
-  market: {
-    title: '市场分析',
-    desc: '洞察规模、趋势、价格带与消费者需求',
-    items: [
-      { title: '类目趋势研究', icon: 'trend', desc: '拆解市场规模、增长、季节性和竞争格局', prompt: '请研究【类目】在【站点】过去【时间范围】的市场趋势。分析市场规模、同比与环比变化、季节性、头部品牌集中度及新品进入速度，并判断市场所处阶段，给出未来 3–6 个月趋势判断。' },
-      { title: '价格带与产品机会', icon: 'layers', desc: '识别高需求低供给的价格与功能空位', prompt: '请分析【类目/核心关键词】在【站点】的价格带与产品机会。按价格区间比较商品数量、销量、评分、评论门槛和主要卖点，识别高需求低供给区间，并给出建议售价、核心配置与差异化方向。' },
-      { title: '消费者需求洞察', icon: 'search', desc: '从搜索与评价中提炼购买动机和痛点', prompt: '请围绕【类目/关键词】分析【站点】消费者需求。结合搜索趋势、购买关注点、好评原因与差评痛点，提炼核心使用场景、购买动机和未满足需求，并转化为产品、Listing 与营销建议。' }
-    ]
-  },
-  competitor: {
-    title: '竞品分析',
-    desc: '对比产品、流量、内容与市场策略',
-    items: [
-      { title: '竞品矩阵对比', icon: 'compare', desc: '横向比较产品力、价格、口碑与销量表现', prompt: '请将我的商品【我的 ASIN】与竞品【竞品 ASIN，可多个】在【站点】进行矩阵对比。覆盖价格、规格、核心卖点、评分评论、销量趋势、促销及内容质量，指出我方优势、短板和最值得优先突破的差异化机会。' },
-      { title: '竞品流量拆解', icon: 'route', desc: '分析竞品关键词、自然位与广告流量来源', prompt: '请拆解竞品【竞品 ASIN】在【站点】的流量结构。分析核心自然关键词、广告关键词、排名变化、流量集中度及可能的投放策略，并筛选适合【我的 ASIN】争夺的关键词，说明机会与难度。' },
-      { title: 'Listing 内容差距', icon: 'document', desc: '对比标题、图片、卖点和评论反馈', prompt: '请对比【我的 ASIN】与【竞品 ASIN】的 Listing 内容表现。逐项审视标题、主图、图片组、五点、A+、视频、问答和评论反馈，指出影响点击与转化的关键差距，并给出可直接执行的内容优化清单。' }
-    ]
-  },
-  ads: {
-    title: '广告分析',
-    desc: '诊断效率、搜索词、预算与增长空间',
-    items: [
-      { title: '广告整体复盘', icon: 'chart', desc: '复盘核心指标、结构变化与问题归因', prompt: '请复盘【ASIN/店铺】在【站点】过去【时间范围】的广告表现，并与【对比时间范围】比较。分析花费、销售额、ACOS、ROAS、CTR、CVR、CPC 和广告销售占比，解释主要变化原因，并给出下一周期目标与动作。' },
-      { title: '搜索词淘汰与扩量', icon: 'filter', desc: '区分否定词、降价词和潜力词', prompt: '请分析【ASIN/广告活动】在【站点】过去【时间范围】的搜索词表现。将搜索词分为否定止损、降价观察、稳定维持和加价扩量四类，说明判断依据，并输出建议动作、优先级及预期影响。' },
-      { title: '预算与竞价优化', icon: 'wallet', desc: '让预算流向高效率且有增长空间的活动', prompt: '请优化【店铺/ASIN】在【站点】的广告预算与竞价。识别预算受限、高效未放量、低效持续消耗和竞价错配的活动或关键词，给出预算迁移、竞价调整与执行顺序，并说明风险控制条件。' }
-    ]
-  }
+  featured: [
+    { title: '商品全景诊断', icon: 'spark', desc: '从市场、竞品到广告表现，快速定位增长机会', prompt: '请对【ASIN】做一次全景诊断，站点为【站点】，时间范围为【时间范围】。请从市场趋势、类目竞争、核心竞品、Listing 表现和广告效率五个方面分析，先给出关键结论，再列出问题优先级与未来 30 天可执行行动计划。' },
+    { title: '市场机会扫描', icon: 'trend', desc: '判断市场规模、趋势与可切入的细分机会', prompt: '请分析【类目/关键词】在【站点】的市场机会，时间范围为【时间范围】。请覆盖市场规模与增速、季节性、价格带、头部集中度、消费者核心需求及潜在细分机会，并给出进入建议与主要风险。' },
+    { title: '诊断广告花费异常', icon: 'chart', desc: '发现预算浪费与可放量的广告机会', prompt: '请诊断【ASIN/广告活动】在【站点】过去【时间范围】的广告健康度。重点分析花费、销售额、ACOS、ROAS、CTR、CVR、预算利用率和搜索词质量，区分需要止损与值得放量的对象，并输出按优先级排序的优化动作。' }
+  ],
+  market: [
+    { title: '类目趋势研究', icon: 'trend', desc: '拆解市场规模、增长、季节性和竞争格局', prompt: '请研究【类目】在【站点】过去【时间范围】的市场趋势。分析市场规模、同比与环比变化、季节性、头部品牌集中度及新品进入速度，并判断市场所处阶段，给出未来 3–6 个月趋势判断。' },
+    { title: '价格带与产品机会', icon: 'layers', desc: '识别高需求低供给的价格与功能空位', prompt: '请分析【类目/核心关键词】在【站点】的价格带与产品机会。按价格区间比较商品数量、销量、评分、评论门槛和主要卖点，识别高需求低供给区间，并给出建议售价、核心配置与差异化方向。' },
+    { title: '消费者需求洞察', icon: 'search', desc: '从搜索与评价中提炼购买动机和痛点', prompt: '请围绕【类目/关键词】分析【站点】消费者需求。结合搜索趋势、购买关注点、好评原因与差评痛点，提炼核心使用场景、购买动机和未满足需求，并转化为产品、Listing 与营销建议。' }
+  ],
+  competitor: [
+    { title: '竞品矩阵对比', icon: 'compare', desc: '横向比较产品力、价格、口碑与销量表现', prompt: '请将我的商品【我的 ASIN】与竞品【竞品 ASIN，可多个】在【站点】进行矩阵对比。覆盖价格、规格、核心卖点、评分评论、销量趋势、促销及内容质量，指出我方优势、短板和最值得优先突破的差异化机会。' },
+    { title: '竞品流量拆解', icon: 'route', desc: '分析竞品关键词、自然位与广告流量来源', prompt: '请拆解竞品【竞品 ASIN】在【站点】的流量结构。分析核心自然关键词、广告关键词、排名变化、流量集中度及可能的投放策略，并筛选适合【我的 ASIN】争夺的关键词，说明机会与难度。' },
+    { title: 'Listing 内容差距', icon: 'document', desc: '对比标题、图片、卖点和评论反馈', prompt: '请对比【我的 ASIN】与【竞品 ASIN】的 Listing 内容表现。逐项审视标题、主图、图片组、五点、A+、视频、问答和评论反馈，指出影响点击与转化的关键差距，并给出可直接执行的内容优化清单。' }
+  ],
+  ads: [
+    { title: '广告整体复盘', icon: 'chart', desc: '复盘核心指标、结构变化与问题归因', prompt: '请复盘【ASIN/店铺】在【站点】过去【时间范围】的广告表现，并与【对比时间范围】比较。分析花费、销售额、ACOS、ROAS、CTR、CVR、CPC 和广告销售占比，解释主要变化原因，并给出下一周期目标与动作。' },
+    { title: '搜索词淘汰与扩量', icon: 'filter', desc: '区分否定词、降价词和潜力词', prompt: '请分析【ASIN/广告活动】在【站点】过去【时间范围】的搜索词表现。将搜索词分为否定止损、降价观察、稳定维持和加价扩量四类，说明判断依据，并输出建议动作、优先级及预期影响。' },
+    { title: '预算与竞价优化', icon: 'wallet', desc: '让预算流向高效率且有增长空间的活动', prompt: '请优化【店铺/ASIN】在【站点】的广告预算与竞价。识别预算受限、高效未放量、低效持续消耗和竞价错配的活动或关键词，给出预算迁移、竞价调整与执行顺序，并说明风险控制条件。' }
+  ]
 };
 
 /* ─── Points usage (front-end demonstration) ─────────────── */
@@ -153,18 +128,17 @@ function promptIcon(name) {
 }
 
 function renderPromptTemplates(category) {
-  const group = promptTemplates[category] || promptTemplates.featured;
+  const items = promptTemplates[category] || promptTemplates.featured;
   const grid = document.getElementById('promptGrid');
   if (!grid) return;
-  document.getElementById('promptLibraryTitle').textContent = group.title;
-  document.getElementById('promptLibraryDesc').textContent = group.desc;
-  document.getElementById('promptCount').textContent = `${group.items.length} 个模板`;
   grid.innerHTML = '';
-  group.items.forEach(item => {
+  items.forEach(item => {
     const button = document.createElement('button');
     button.className = 'prompt-template';
     button.type = 'button';
-    button.innerHTML = `<span class="prompt-template-top"><span class="prompt-template-icon">${promptIcon(item.icon)}</span><span class="prompt-template-use">使用模板 →</span></span><span class="prompt-template-title">${item.title}</span><span class="prompt-template-desc">${item.desc}</span>`;
+    button.innerHTML = `<span class="prompt-template-icon">${promptIcon(item.icon)}</span>
+      <span><span class="prompt-template-title">${item.title}</span><span class="prompt-template-desc">${item.desc}</span></span>
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m9 18 6-6-6-6"/></svg>`;
     button.addEventListener('click', () => applyPromptTemplate(item.prompt));
     grid.appendChild(button);
   });
@@ -176,15 +150,19 @@ function applyPromptTemplate(prompt) {
   autoResizeTextarea(textarea);
   textarea.focus();
   textarea.setSelectionRange(textarea.value.length, textarea.value.length);
+  window.xiaozhiDesign?.acknowledgeTemplate(textarea);
 }
 
 function initPromptLibrary() {
-  document.querySelectorAll('.prompt-category').forEach(button => {
+  const icons = { featured: 'spark', market: 'trend', competitor: 'compare', ads: 'chart' };
+  const categories = document.querySelectorAll('button.prompt-category');
+  categories.forEach(button => {
+    button.insertAdjacentHTML('afterbegin', promptIcon(icons[button.dataset.category]));
     button.addEventListener('click', () => {
-      document.querySelectorAll('.prompt-category').forEach(item => {
+      categories.forEach(item => {
         const active = item === button;
         item.classList.toggle('active', active);
-        item.setAttribute('aria-selected', String(active));
+        item.setAttribute('aria-pressed', String(active));
       });
       renderPromptTemplates(button.dataset.category);
     });
@@ -760,7 +738,6 @@ function bidItem(keyword, analysis, currentBid, suggestBid, pct, camp, group) {
 /* ─── Init ───────────────────────────────────────────────── */
 function initConversationPage() {
   initGreeting();
-  initGreetingTypewriter();
   initPromptLibrary();
   syncUsageUI();
 
