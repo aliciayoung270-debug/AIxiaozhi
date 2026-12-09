@@ -9,8 +9,11 @@
   const routes = {
     chat: 'index.html',
     skills: 'skills.html',
+    workbench: 'requirements/dynamic-workbench/prototype.html?view=live',
+    projects: 'requirements/dynamic-workbench/prototype.html',
     schedules: 'requirements/scheduled-tasks/prototype.html',
     operations: 'alert-operations-center/运营中心.html',
+    productGoals: 'requirements/product-goals/prototype.html',
     settings: 'points-admin.html',
     profile: 'profile.html'
   };
@@ -46,9 +49,17 @@
     <div class="sidebar-body" id="sharedSidebarContent">
 
       <!-- Nav -->
+      <a class="nav-item" id="nav-workbench" data-route="workbench">
+        <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5"><rect x="3" y="4" width="18" height="16" rx="2"/><path d="M3 9h18M9 9v11"/></svg>
+        工作台
+      </a>
       <a class="nav-item" id="nav-ops" data-route="operations">
         <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="3" width="7" height="7"/><rect x="14" y="3" width="7" height="7"/><rect x="14" y="14" width="7" height="7"/><rect x="3" y="14" width="7" height="7"/></svg>
         运营中心
+      </a>
+      <a class="nav-item" id="nav-product-goals" data-route="productGoals">
+        <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linejoin="round" aria-hidden="true"><path d="m12 3 9 5v8l-9 5-9-5V8zM3 8l9 5 9-5m-9 5v8M7.5 5.5l9 5"/></svg>
+        商品配置
       </a>
       <a class="nav-item" id="nav-schedules" data-route="schedules">
         <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/></svg>
@@ -67,6 +78,10 @@
         连接器
       </a>
 
+      <a class="nav-item" id="nav-projects" data-route="projects">
+        <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5"><path d="M3 7V5h7l2 2h9v13H3z"/></svg>
+        创作中心
+      </a>
       <div class="sidebar-divider"></div>
 
       <!-- History -->
@@ -101,6 +116,8 @@
       </a>
     </div>
   `;
+    const memberView = new URLSearchParams(location.search).get('role') === 'member';
+    if (memberView) sidebar.querySelector('#nav-projects')?.remove();
     const toggle = sidebar.querySelector('.sidebar-toggle');
     const backdrop = document.createElement('button');
     backdrop.className = 'sidebar-backdrop';
@@ -122,6 +139,7 @@
     function syncSidebarLinks() {
       document.querySelectorAll('.sidebar a[href], [data-shared-navigation][href]').forEach(link => {
         const url = new URL(link.href);
+        if (memberView) url.searchParams.set('role', 'member');
         url.searchParams.set('sidebar', collapsed ? 'collapsed' : 'expanded');
         link.href = url.href;
       });
@@ -156,7 +174,7 @@
     sidebar.querySelectorAll('[data-route]').forEach(link => {
       link.href = new URL(routes[link.dataset.route], rootURL).href;
     });
-    const current = {chat: 'nav-chat', skills: 'nav-skills', operations: 'nav-ops', schedules: 'nav-schedules', settings: 'nav-settings'}[sidebar.dataset.page];
+    const current = {workbench: 'nav-workbench', projects: 'nav-projects', chat: 'nav-chat', skills: 'nav-skills', operations: 'nav-ops', productGoals: 'nav-product-goals', schedules: 'nav-schedules', settings: 'nav-settings'}[sidebar.dataset.page];
     const active = sidebar.dataset.page === 'profile' ? sidebar.querySelector('.user-card') : current ? sidebar.querySelector(`#${current}`) : null;
     if (active) {
       active.classList.add('active');

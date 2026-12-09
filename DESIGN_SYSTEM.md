@@ -378,7 +378,9 @@
 | 导航项 | 目标页面 |
 |------|------|
 | 新建对话 | `index.html` |
+| 工作台 | `requirements/dynamic-workbench/prototype.html?view=live` |
 | 运营中心 | `alert-operations-center/运营中心.html` |
+| 商品配置 | `requirements/product-goals/prototype.html` |
 | 策略中心 | `index.html`（尚未独立时） |
 | 技能库 | `skills.html` |
 | 定时任务 | `requirements/scheduled-tasks/prototype.html` |
