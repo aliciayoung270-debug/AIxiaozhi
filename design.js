@@ -40,7 +40,7 @@
     if (reducedMotion.matches) document.getAnimations().forEach(animation => animation.cancel());
   });
 
-  // Accessible custom selects for the administration page, using native selects
+  // Accessible custom selects for opt-in forms, using native selects
   // only as state carriers so existing filtering and form validation stay intact.
   let currentSelect = null;
   let sequence = 0;
@@ -57,7 +57,8 @@
     popup.hidden = true;
     popup.id = `ui-select-${++sequence}`;
     popup.setAttribute('role', 'listbox');
-    const label = select.labels?.[0]?.textContent.trim() || select.options[0]?.textContent || '选择条件';
+    const label = select.getAttribute('aria-label') || select.labels?.[0]?.textContent.trim() || select.options[0]?.textContent || '选择条件';
+    if (select.multiple) popup.setAttribute('aria-multiselectable', 'true');
     trigger.setAttribute('aria-label', label);
     trigger.setAttribute('aria-haspopup', 'listbox');
     trigger.setAttribute('aria-expanded', 'false');
@@ -74,7 +75,12 @@
       if (returnFocus) trigger.focus();
     };
     function sync() {
-      trigger.textContent = select.selectedOptions[0]?.textContent || label;
+      const count = select.selectedOptions.length;
+      trigger.textContent = select.multiple ? label + (count ? ' · ' + count : '') : select.selectedOptions[0]?.textContent || label;
+      if (select.hasAttribute('data-filter')) {
+        trigger.classList.toggle('is-filtered', select.multiple ? count > 0 : select.value !== select.dataset.filter);
+        trigger.setAttribute('aria-label', select.multiple ? trigger.textContent : label + ' ' + trigger.textContent);
+      }
       trigger.disabled = select.disabled;
       popup.replaceChildren();
       [...select.options].forEach((option, index) => {
@@ -86,10 +92,12 @@
         button.disabled = option.disabled;
         button.tabIndex = -1;
         button.addEventListener('click', () => {
-          select.selectedIndex = index;
+          if (select.multiple) option.selected = !option.selected;
+          else select.selectedIndex = index;
           select.dispatchEvent(new Event('input', { bubbles: true }));
           select.dispatchEvent(new Event('change', { bubbles: true }));
-          sync(); close(true);
+          if (select.multiple) popup.children[index]?.focus({preventScroll: true});
+          else close(true);
         });
         popup.append(button);
       });
@@ -103,7 +111,7 @@
     }
     trigger.addEventListener('click', () => popup.hidden ? open() : close());
     wrapper.addEventListener('keydown', event => {
-      if (event.key === 'Escape') { close(true); event.stopPropagation(); }
+      if (event.key === 'Escape' && !popup.hidden) { close(true); event.stopPropagation(); }
       if (event.key === 'Tab') close();
       const keys = ['ArrowDown', 'ArrowUp', 'Home', 'End'];
       if (!keys.includes(event.key)) return;
@@ -122,7 +130,7 @@
   }
   const init = () => {
     document.querySelectorAll('select[data-ui-select]').forEach(enhanceSelect);
-    if (document.body.classList.contains('admin-layout')) {
+    if (document.body.matches('.admin-layout, [data-dynamic-selects]')) {
       new MutationObserver(records => {
         if (records.some(record => [...record.addedNodes].some(node => node.nodeType === 1))) {
           document.querySelectorAll('select[data-ui-select]:not([data-enhanced])').forEach(enhanceSelect);

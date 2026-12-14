@@ -1461,6 +1461,8 @@ html[data-sidebar-collapsed="true"] [data-shared-sidebar] .nav-item svg { width:
 /* Scheduled-task components: shared layout and component dimensions. */
 :root {
   --control-height: 36px;
+  --control-height-sm: 28px;
+  --control-height-lg: 44px;
   --filter-trigger-height: 34px;
   --filter-trigger-radius: 9px;
   --filter-popover-gap: 5px;
@@ -1575,6 +1577,24 @@ h1, h2 { text-wrap: balance; letter-spacing: var(--title-tracking); }
 }
 .ui-select-options button { display: block; width: 100%; min-height: var(--control-height); text-align: left; padding: var(--space-2) var(--space-3); border-radius: var(--radius-sm); font-size: var(--text-sm); color: var(--color-text-secondary); }
 .ui-select-options button:hover, .ui-select-options button[aria-selected="true"] { color: var(--color-accent-hover); background: var(--color-accent-subtle); }
+.ui-select-native[data-filter] + .ui-select-trigger {
+  min-height: var(--filter-trigger-height);
+  height: var(--filter-trigger-height);
+  padding-block: 0;
+  border-radius: var(--filter-trigger-radius);
+}
+.ui-select-trigger.is-filtered { border-color: var(--color-accent); color: var(--color-text-primary); }
+.ui-select-options[aria-multiselectable] button {
+  display: flex; align-items: center; gap: var(--space-2); white-space: nowrap;
+}
+.ui-select-options[aria-multiselectable] button::before {
+  content: ''; width: var(--space-4); height: var(--space-4); border-radius: var(--space-1);
+  border: 1px solid var(--color-border-default); background: var(--color-bg-surface);
+}
+.ui-select-options[aria-multiselectable] button[aria-selected="true"]::before {
+  content: '✓'; background: var(--color-accent); border-color: var(--color-accent);
+  color: var(--color-text-inverse); font-size: var(--text-xs); text-align: center; line-height: var(--text-sm);
+}
 .admin-main { flex: 1; min-width: 0; display: flex; flex-direction: column; overflow: auto; }
 .admin-layout .topbar { flex-shrink: 0; min-height: var(--topbar-height); padding-inline: var(--space-8); }
 .admin-title { font-weight: var(--font-semibold); margin-right: var(--space-8); white-space: nowrap; }

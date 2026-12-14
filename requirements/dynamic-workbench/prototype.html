@@ -76,11 +76,19 @@ dialog::backdrop{background:var(--color-overlay)}dialog h2{font-size:var(--text-
 .module-target{position:absolute;inset:0;width:100%;height:100%;z-index:4;border-radius:inherit;cursor:crosshair}.module-target:hover,.module-target:focus-visible{outline:var(--focus-outline);outline-offset:calc(-1 * var(--focus-offset));background:var(--color-focus-ring)}
 .stats>h3{grid-column:1/-1;padding-inline:var(--space-4)}
 @media(max-width:680px){.managed-project{flex-wrap:wrap}.managed-project .project-choice{flex-basis:100%}}
+.operations-view,.project-paper:has(.operations-board){display:flex;flex-direction:column;overflow:hidden}
+.operations-view .live-body,.operations-board,.project-paper .operations-board{flex:1;min-height:0;padding:0;display:flex;flex-direction:column}
+.operations-board #operationsFrame{display:block;flex:1;width:100%;min-height:0;border:0;box-shadow:none;border-radius:0;background:var(--surface)}
+.project-paper:has(.operations-board) .binding{flex:none;max-height:35%;overflow:auto;margin:var(--space-2) var(--space-4)}
+@media(max-width:680px){
+  .operations-view .project-tabs{flex-wrap:wrap}
+  .operations-view .project-tabs .chip{display:none}
+}
 </style></head><body><div class="app"><aside class="sidebar" data-shared-sidebar data-page="projects" aria-label="主导航"></aside><main class="work" id="work"></main></div>
 <dialog id="modal" aria-labelledby="modalTitle"><div class="between"><h2 id="modalTitle"></h2><button class="icon-btn" aria-label="关闭" onclick="modal.close()">×</button></div><div class="dialog-body" id="dialogBody"></div></dialog>
 <input hidden type="file" id="upload" accept=".html,.htm,.md,.markdown,.docx">
 <script id="requirement-metadata" type="application/json">
-{"requirementId":"REQ-dynamic-workbench","requirementSlug":"dynamic-workbench","requirementName":"动态工作台","background":"客户成功在固定客户空间内搭建并发布工作台，运营按诊断调整广告预算。","pages":[{"id":"P001","name":"创作中心"},{"id":"P002","name":"运营工作台"}],"features":[{"id":"F006","name":"独立项目切换","pageIds":["P002"],"summary":"在运营端通过顶部页签切换独立发布的项目"},{"id":"F001","name":"客户空间项目","pageIds":["P001"],"summary":"通过项目名称切换项目，在项目管理中新建、重命名、删除项目，按组织架构编辑可见人员，并查看草稿或已发布状态"},{"id":"F002","name":"对话生成与迭代","pageIds":["P001"],"summary":"文字或 HTML 起步"},{"id":"F003","name":"接口绑定与发布","pageIds":["P001"],"summary":"检查接口能力，使用项目名称发布工作台，按组织架构选择可见人员"},{"id":"F004","name":"广告数据预览与筛选","pageIds":["P001","P002"],"summary":"筛选 ASIN 并刷新指标"},{"id":"F005","name":"诊断与预算调整","pageIds":["P001","P002"],"summary":"预览试算或正式执行并展示回执"},{"id":"F007","name":"项目容量与排序","pageIds":["P001","P002"],"summary":"每租户十个项目，发布后沿用项目顺序"},{"id":"F008","name":"需求附件与接口清单","pageIds":["P001"],"summary":"查看已提供的接口，以 HTML、MD 或 DOCX 辅助生成示例"},{"id":"F009","name":"指定模块修改","pageIds":["P001"],"summary":"在预览中选择模块并通过对话修改"}]}
+{"requirementId":"REQ-dynamic-workbench","requirementSlug":"dynamic-workbench","requirementName":"动态工作台","background":"客户成功在固定客户空间内搭建并发布工作台，运营在「运营工作台」查看广告趋势与 ASIN 诊断，在独立项目间切换。","pages":[{"id":"P001","name":"创作中心"},{"id":"P002","name":"运营工作台"}],"features":[{"id":"F006","name":"独立项目切换","pageIds":["P002"],"summary":"在运营端通过顶部页签切换独立发布的项目"},{"id":"F001","name":"客户空间项目","pageIds":["P001"],"summary":"通过项目名称切换项目，在项目管理中新建、重命名、删除项目，按组织架构编辑可见人员，并查看草稿或已发布状态"},{"id":"F002","name":"对话生成与迭代","pageIds":["P001"],"summary":"文字或 HTML 起步"},{"id":"F003","name":"接口绑定与发布","pageIds":["P001"],"summary":"检查接口能力，使用项目名称发布工作台，按组织架构选择可见人员"},{"id":"F004","name":"广告数据预览与筛选","pageIds":["P001","P002"],"summary":"运营工作台复用 REQ-amazon-ads-workbench 的筛选、趋势图、诊断分布与 ASIN 明细"},{"id":"F005","name":"诊断与预算调整","pageIds":["P001","P002"],"summary":"预览试算或正式执行并展示回执"},{"id":"F007","name":"项目容量与排序","pageIds":["P001","P002"],"summary":"每租户十个项目，发布后沿用项目顺序"},{"id":"F008","name":"需求附件与接口清单","pageIds":["P001"],"summary":"查看已提供的接口，以 HTML、MD 或 DOCX 辅助生成示例"},{"id":"F009","name":"指定模块修改","pageIds":["P001"],"summary":"在预览中选择模块并通过对话修改"}]}
 </script>
 <script>
 const $ = id => document.getElementById(id);
@@ -89,7 +97,7 @@ const iconPaths={selectModule:'<path d="M8 3H6a3 3 0 0 0-3 3v2m0 4v2m0 4v1a2 2 0
 function icon(k){return '<svg class="ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">'+iconPaths[k]+'</svg>'}
 const key='xz-workbench-projects-v2', params=new URLSearchParams(location.search), live=params.get('view')==='live';
 const kinds = {
-  overview:{name:'工作台',heading:'投放概览',intro:'按店铺查看投放指标、花费趋势和重点 ASIN。',prompt:'按店铺汇总广告表现，帮我找到值得关注的 ASIN。'},
+  overview:{name:'运营工作台',heading:'投放概览',intro:'按店铺查看投放指标、花费趋势和重点 ASIN。',prompt:'按店铺汇总广告表现，帮我找到值得关注的 ASIN。'},
   weekly:{name:'周报',heading:'本周投放回顾',intro:'查看本周投放表现，按店铺对比上周花费。',prompt:'帮我生成微诚周报，按店铺对比本周和上周的广告花费。'},
   products:{name:'商品诊断',heading:'商品表现',intro:'查看 ASIN 诊断，核对预算建议并跟踪执行回执。',prompt:'按关注级别查看 ASIN，诊断哪些广告活动值得追加预算。'}
 };
@@ -102,7 +110,7 @@ function standaloneProjects(){
     const {pages=[],live:release,...draft}=project;
     const main=pages[0]||{type:'overview'};
     const {pages:publishedPages=[],...snapshot}=release||{};
-    const normalize=name=>project.id==='weicheng'&&['广告优化工作台','广告项目工作台'].includes(name)?'工作台':name;
+    const normalize=name=>project.id==='weicheng'&&['广告优化工作台','广告项目工作台','工作台'].includes(name)?kinds.overview.name:name;
     const standalone={...draft,name:normalize(draft.name),kind:main.type,live:release?{...snapshot,name:normalize(snapshot.name),kind:publishedPages[0]?.type||main.type}:null};
     if(project.id==='weicheng') standalone.turns=standalone.turns.map(([role,msg])=>[role,msg.startsWith('已生成工作台、周报和商品诊断三个页面')?demoTurns('overview')[1][1]:msg]);
     result.push(standalone);
@@ -122,6 +130,20 @@ function standaloneProjects(){
   return result;
 }
 let projects=load(key,null)??standaloneProjects();
+// Upgrade the original built-in project in place. Keep custom names, order, releases and drafts.
+const operationsProject=projects.find(item=>item.id==='weicheng');
+if(operationsProject && !operationsProject.operationsLayout){
+  const originalNames=['工作台','广告优化工作台','广告项目工作台','亚马逊广告工作台'];
+  for(const config of [operationsProject,operationsProject.live]){
+    if(config && originalNames.includes(config.name)) config.name=kinds.overview.name;
+  }
+  const oldReply=demoTurns('overview')[1][1].replace('「运营工作台」','「工作台」');
+  for(const turn of operationsProject.turns||[]){
+    if(turn[0]==='ai' && turn[1]===oldReply) turn[1]=demoTurns('overview')[1][1];
+  }
+  operationsProject.operationsLayout=true;
+  try{if(localStorage.getItem(key)!==null)localStorage.setItem(key,JSON.stringify(projects))}catch{}
+}
 let projectId=params.get('project')||'weicheng';
 const oldSheet=new URLSearchParams(location.hash.slice(1)).get('page');
 if(oldSheet&&projects.some(x=>x.id===projectId+'-'+oldSheet)){
@@ -141,6 +163,31 @@ function projectTabs(){
   return '<nav class="tabs-bar project-tabs" data-feature-id="F006" aria-label="已发布项目"><div class="tabs">'+links.join('')+'</div><span class="chip success">已发布 v'+p.live.v+'</span></nav>';
 }
 document.querySelector('aside').dataset.page=live?'workbench':'projects';
+// Reuse the same local dashboard for the published project and the editor preview.
+function isOperations(){return p?.id==='weicheng' && cfg()?.kind==='overview'}
+function sendDashboard(message){
+  $('operationsFrame')?.contentWindow.postMessage(message,location.protocol==='file:'?'*':location.origin);
+}
+function syncDashboard(){
+  const {modules,action,level}=cfg();
+  sendDashboard({type:'operations:settings',name:p.name,modules,action,level,picking:!live&&picking});
+}
+window.addEventListener('message',event=>{
+  if(!event.source || event.source!==$('operationsFrame')?.contentWindow || !isOperations())return;
+  if(event.data?.type==='operations:ready') syncDashboard();
+  if(event.data?.type==='operations:pick' && !live && picking && Object.hasOwn(moduleNames,event.data.id)){
+    selectModule(event.data.id);
+  }
+});
+function mountDashboard(board){
+  board.dataset.featureId='F004 F005';
+  board.classList.add('operations-board');
+  const frame=document.createElement('iframe');
+  frame.id='operationsFrame';
+  frame.title=p.name;
+  frame.src='../amazon-ads-workbench/prototype.html?embed='+(live?'live':'preview');
+  board.replaceChildren(frame);
+}
 function save(item=p,creating=false){
   const latest=load(key,null)??projects.slice();
   const index=latest.findIndex(entry=>entry.id===item.id);
@@ -281,6 +328,7 @@ function renderProjectChat(){
   const thread=$('thread');thread.scrollTop=thread.scrollHeight;
 }
 function render(){
+  $('work').classList.remove('operations-view');
   if(!internal&&!live){$('work').innerHTML='<div class="empty"><h2>创作中心仅对内部工作人员开放</h2><a class="control" href="'+esc(url(projects.find(item=>item.live)?.id||'',true))+'">打开工作台</a></div>';return}
   if(!p||(live&&!p.live)){
     const label=live?'当前地址没有已发布的工作台。':projects.length?'该项目已删除或不存在。':'还没有项目';
@@ -292,6 +340,12 @@ function render(){
   $('work').dataset.pageId=live?'P002':'P001';
   if(!live){renderProjectChat();return}
   $('work').innerHTML='<header class="page-header page-header-row"><div><h1 class="page-title">工作台</h1><p class="page-subtitle">微诚客户空间</p></div><small class="muted">示例数据 · 本地演示</small></header>'+projectTabs()+'<div class="tab-divider"></div><div class="live-body"><section class="board" id="board"></section></div>';
+  if(isOperations()){
+    $('work').classList.add('operations-view');
+    const header=$('work').querySelector('.page-header');
+    header.querySelector('.page-subtitle').textContent='微诚客户空间 · 数据截至 2026-11-09 · 数据权限 王恒光（组长）';
+    header.querySelector('small').remove();
+  }
   const active=document.querySelector('.project-tabs [aria-current]');
   const track=active.parentElement;
   if(active.getBoundingClientRect().right>track.getBoundingClientRect().right)track.scrollLeft+=active.getBoundingClientRect().right-track.getBoundingClientRect().right;
@@ -349,7 +403,7 @@ $('upload').onchange=async event=>{
     if(ticket===attachmentTicket)$('filename').textContent='无法读取附件，请使用 HTML、Markdown 或 Word（.docx）文件。';
   }finally{if(ticket===attachmentTicket)readingAttachment=false}
 };
-const moduleNames={heading:'页面标题',filters:'筛选区',stats:'指标摘要',trend:'广告花费趋势',products:'ASIN 诊断',review:'本周投放回顾',stores:'分店铺周报'};
+const moduleNames={distribution:'诊断分布',heading:'页面标题',filters:'筛选区',stats:'指标摘要',trend:'广告花费趋势',products:'ASIN 诊断',review:'本周投放回顾',stores:'分店铺周报'};
 let picking=false,selectedModule='';
 function decorateModules(board){
   const settings=cfg().modules||{};
@@ -377,7 +431,7 @@ function pickModule(){
   picking=!picking;
   $('pickModule').setAttribute('aria-pressed',String(picking));
   $('pickModule').title=picking?'取消选择模块':'选择模块';
-  drawBoard();
+  if(isOperations())syncDashboard();else drawBoard();
 }
 function selectModule(id){
   selectedModule=id;picking=false;
@@ -432,6 +486,7 @@ function trend(rows){const days=filters.period==='近 7 天'?7:14,values=Array.f
 const pts=values.map((v,i)=>(i*600/(days-1)).toFixed(1)+','+(96-v/max*88).toFixed(1)).join(' ');
 return '<div class="data-card" data-module="trend" data-content><div class="card-head"><h3>广告花费趋势</h3><span class="legend"><i></i> 广告花费 · USD</span></div><div class="chart"><small>'+money(max)+'</small><svg viewBox="0 0 600 100" preserveAspectRatio="none" role="img" aria-label="所选范围每日广告花费趋势"><defs><linearGradient id="wash" x2="0" y2="1" gradientUnits="objectBoundingBox"><stop stop-color="var(--color-chart-teal)" stop-opacity=".18"/><stop offset="1" stop-color="var(--color-chart-teal)" stop-opacity=".02"/></linearGradient></defs>'+[8,52,96].map(y=>'<path d="M0 '+y+'H600" stroke="var(--line)" stroke-dasharray="4 4"/>').join('')+'<polygon points="0,96 '+pts+' 600,96" fill="url(#wash)"/><polyline points="'+pts+'" fill="none" stroke="var(--color-chart-teal)" stroke-width="2.5" vector-effect="non-scaling-stroke"/></svg><div class="axis"><span>'+(days===7?'12/01':'11/24')+'</span><span>'+(days===7?'12/04':'11/30')+'</span><span>12/07</span></div></div></div>'}
 function drawBoard(){const b=$('board');if(!b)return;if(!live&&!p.ready){b.innerHTML='<div class="empty">发送第一条需求后，工作台草稿将在这里显示。</div>';return}
+if(isOperations()){mountDashboard(b);return}
 const rows=filtered(),factor=filters.period==='近 7 天'?1:1.82,spend=rows.reduce((n,r)=>n+r[7]*factor,0),sales=rows.reduce((n,r)=>n+r[7]*factor/(r[6]/100),0);
 const kind=cfg().kind;
 const stats='<div class="stats" data-module="stats" data-content>'+[['广告花费',money(spend)],['广告销售额',money(sales)],['ACOS',sales?(spend/sales*100).toFixed(1)+'%':'—']].map(([k,v])=>'<div class="stat"><small>'+k+'</small><strong>'+v+'</strong></div>').join('')+'</div>';
