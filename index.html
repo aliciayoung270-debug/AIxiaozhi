@@ -7,6 +7,7 @@
   <link rel="stylesheet" href="shared.css?v=20261123-home">
   <link rel="stylesheet" href="requirements/conversation-demos/demo.css">
   <script src="sidebar.js?v=20261117-design" defer></script>
+  <script src="requirements/dynamic-workbench/projects.js" defer></script>
   <script src="design.js?v=20261117" defer></script>
   <style>
     #welcomeView > .welcome-body {
@@ -21,6 +22,31 @@
     }
     .greeting-intro > span { grid-area: 1 / 1; }
     .greeting-intro.is-typing .greeting-intro-text { opacity: 0; }
+    .composer-tools {
+      grid-column: 2;
+      grid-row: 2;
+      display: flex;
+      align-items: center;
+      gap: var(--space-3);
+      min-width: 0;
+    }
+    .composer-tools .ui-select { flex: none; }
+    .composer-project {
+      display: inline-flex;
+      align-items: center;
+      gap: var(--space-2);
+      min-width: 0;
+      padding-inline: var(--space-2);
+      min-height: var(--filter-trigger-height);
+      color: var(--color-text-secondary);
+      font-size: var(--text-sm);
+    }
+    .composer-project svg { flex: none; }
+    .composer-project span { overflow: hidden; white-space: nowrap; text-overflow: ellipsis; }
+    .composer-tools .ui-select-options { max-width: min(56vw, var(--sidebar-width)); overflow-wrap: anywhere; }
+    .composer-tools .ui-select-options button:first-child:disabled { display: none; }
+    .composer-tools .ui-select-trigger { min-height: var(--filter-trigger-height); padding-block: 0; }
+    .composer-tools .composer-status { overflow: hidden; white-space: nowrap; text-overflow: ellipsis; }
     @media (prefers-reduced-motion: reduce) {
       .greeting-intro.is-typing .greeting-intro-text { opacity: 1; }
       .greeting-intro-preview { display: none; }
@@ -37,7 +63,7 @@
   <main class="main">
 
     <!-- Welcome View -->
-    <div class="view welcome-view" id="welcomeView">
+    <div class="view welcome-view" id="welcomeView" data-page-id="P003">
       <div class="welcome-body">
         <div class="greeting-line">
           <h1 class="greeting-headline"><span id="greetingEyebrow">早上好</span>，<span id="greetingName">杨修瑛</span></h1>
@@ -53,7 +79,16 @@
             <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 5v14M5 12h14"/></svg>
             </button>
             <textarea id="welcomeInput" rows="1" aria-label="输入分析问题" placeholder="输入问题，或粘贴 ASIN、广告活动名称"></textarea>
-            <span class="composer-status" id="templateStatus" role="status" aria-live="polite"></span>
+            <div class="composer-tools" data-feature-id="F010">
+              <select id="chatProject" aria-label="选择项目" data-ui-select class="ui-select-native">
+                <option value="" disabled selected>选择项目</option>
+              </select>
+              <span class="composer-project hidden" id="selectedProject">
+                <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linejoin="round" aria-hidden="true"><path d="M3 7V5h7l2 2h9v13H3z"/></svg>
+                <span id="selectedProjectName"></span>
+              </span>
+              <span class="composer-status" id="templateStatus" role="status" aria-live="polite"></span>
+            </div>
             <button class="input-btn send" id="welcomeSend" onclick="handleWelcomeSend()" title="发送" aria-label="发送">
             <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 19V5m-7 7 7-7 7 7"/></svg>
             </button>

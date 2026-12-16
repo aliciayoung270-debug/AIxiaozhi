@@ -10,7 +10,7 @@
     chat: 'index.html',
     skills: 'skills.html',
     workbench: 'requirements/dynamic-workbench/prototype.html?view=live',
-    projects: 'requirements/dynamic-workbench/prototype.html',
+    projectChat: 'requirements/dynamic-workbench/prototype.html',
     schedules: 'requirements/scheduled-tasks/prototype.html',
     operations: 'alert-operations-center/运营中心.html',
     productGoals: 'requirements/product-goals/prototype.html',
@@ -78,11 +78,12 @@
         连接器
       </a>
 
-      <a class="nav-item" id="nav-projects" data-route="projects">
-        <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5"><path d="M3 7V5h7l2 2h9v13H3z"/></svg>
-        创作中心
-      </a>
       <div class="sidebar-divider"></div>
+
+      <section class="sidebar-section" id="sidebarProjects" aria-label="项目" data-feature-id="F010" hidden>
+        <div class="sidebar-section-label">项目</div>
+        <div id="projectGroups"></div>
+      </section>
 
       <!-- History -->
       <div class="sidebar-section">
@@ -117,7 +118,6 @@
     </div>
   `;
     const memberView = new URLSearchParams(location.search).get('role') === 'member';
-    if (memberView) sidebar.querySelector('#nav-projects')?.remove();
     const toggle = sidebar.querySelector('.sidebar-toggle');
     const backdrop = document.createElement('button');
     backdrop.className = 'sidebar-backdrop';
@@ -140,7 +140,8 @@
       document.querySelectorAll('.sidebar a[href], [data-shared-navigation][href]').forEach(link => {
         const url = new URL(link.href);
         if (memberView) url.searchParams.set('role', 'member');
-        url.searchParams.set('sidebar', collapsed ? 'collapsed' : 'expanded');
+        const closeOverlay = narrowScreen.matches && link.hasAttribute('data-project-session');
+        url.searchParams.set('sidebar', collapsed || closeOverlay ? 'collapsed' : 'expanded');
         link.href = url.href;
       });
     }
@@ -174,7 +175,7 @@
     sidebar.querySelectorAll('[data-route]').forEach(link => {
       link.href = new URL(routes[link.dataset.route], rootURL).href;
     });
-    const current = {workbench: 'nav-workbench', projects: 'nav-projects', chat: 'nav-chat', skills: 'nav-skills', operations: 'nav-ops', productGoals: 'nav-product-goals', schedules: 'nav-schedules', settings: 'nav-settings'}[sidebar.dataset.page];
+    const current = {workbench: 'nav-workbench', chat: 'nav-chat', skills: 'nav-skills', operations: 'nav-ops', productGoals: 'nav-product-goals', schedules: 'nav-schedules', settings: 'nav-settings'}[sidebar.dataset.page];
     const active = sidebar.dataset.page === 'profile' ? sidebar.querySelector('.user-card') : current ? sidebar.querySelector(`#${current}`) : null;
     if (active) {
       active.classList.add('active');
@@ -185,6 +186,109 @@
       url.searchParams.set('chat', link.dataset.chat);
       link.href = url.href;
     });
+    function initProjectGroups() {
+      const { key, load, readProjects, sessionsFor, sessionName } = window.xiaozhiProjects;
+      const panel = sidebar.querySelector('#sidebarProjects');
+      const groups = panel.querySelector('#projectGroups');
+      const foldedKey = 'xiaozhi-folded-projects';
+      const folded = new Set(load(foldedKey, []));
+      const address = new URL(location.href);
+      const isChat = address.pathname === new URL(routes.projectChat, rootURL).pathname
+        && address.searchParams.get('view') !== 'live';
+      const currentProject = isChat && address.searchParams.get('project');
+      const currentSession = isChat && address.searchParams.get('session');
+      folded.delete(currentProject);
+
+      function renderGroups() {
+        const projects = readProjects();
+        const fragment = document.createDocumentFragment();
+        for (const project of projects) {
+          const group = document.createElement('div');
+          group.className = 'sidebar-project';
+          group.dataset.projectId = project.id;
+          const button = document.createElement('button');
+          button.type = 'button';
+          button.className = 'sidebar-project-toggle';
+          button.innerHTML = `
+            <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linejoin="round" aria-hidden="true"><path d="M3 7V5h7l2 2h9v13H3z"/></svg>
+            <span class="history-item-title"></span>
+            <svg class="sidebar-project-chevron" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m6 9 6 6 6-6"/></svg>`;
+          button.querySelector('span').textContent = project.name;
+          button.title = project.name;
+          const list = document.createElement('div');
+          list.id = 'project-sessions-' + project.id;
+          list.className = 'sidebar-project-sessions';
+          list.hidden = folded.has(project.id);
+          button.setAttribute('aria-expanded', String(!list.hidden));
+          button.setAttribute('aria-controls', list.id);
+          button.addEventListener('click', () => {
+            list.hidden = !list.hidden;
+            button.setAttribute('aria-expanded', String(!list.hidden));
+            if (list.hidden) folded.add(project.id);
+            else folded.delete(project.id);
+            try { localStorage.setItem(foldedKey, JSON.stringify([...folded])); } catch {}
+          });
+
+          for (const session of sessionsFor(project)) {
+            const selected = currentProject === project.id && currentSession === session.id;
+            if (!session.turns.length && !selected) continue;
+            const link = document.createElement('a');
+            const target = new URL(routes.projectChat, rootURL);
+            target.searchParams.set('project', project.id);
+            target.searchParams.set('session', session.id);
+            link.href = target.href;
+            link.className = 'history-item';
+            link.dataset.projectSession = session.id;
+            const title = document.createElement('span');
+            title.className = 'history-item-title';
+            title.textContent = sessionName(session);
+            link.title = title.textContent;
+            link.append(title);
+            if (selected) {
+              link.classList.add('active');
+              link.setAttribute('aria-current', 'true');
+            }
+            list.append(link);
+          }
+          if (!list.childElementCount) {
+            const empty = document.createElement('span');
+            empty.className = 'sidebar-project-empty';
+            empty.textContent = '暂无会话';
+            list.append(empty);
+          }
+          group.append(button, list);
+          fragment.append(group);
+        }
+        groups.replaceChildren(fragment);
+        panel.hidden = !projects.length;
+        syncSidebarLinks();
+      }
+
+      renderGroups();
+      const revealCurrent = () => {
+        if (!collapsed) groups.querySelector('[aria-current]')?.scrollIntoView({block: 'nearest'});
+      };
+      revealCurrent();
+      toggle.addEventListener('click', revealCurrent);
+      window.addEventListener('workbench-projects-changed', renderGroups);
+      window.addEventListener('storage', event => {
+        if (event.key === key) renderGroups();
+      });
+      window.addEventListener('pageshow', event => {
+        if (event.persisted) renderGroups();
+      });
+    }
+
+    if (!memberView) {
+      if (window.xiaozhiProjects) initProjectGroups();
+      else {
+        const script = document.createElement('script');
+        script.src = new URL('requirements/dynamic-workbench/projects.js', rootURL).href;
+        script.onload = initProjectGroups;
+        document.head.append(script);
+      }
+    }
+
     function renderScheduleSessions() {
       sidebar.querySelectorAll('[data-schedule-session]').forEach(link => link.remove());
       let recent = [], runs = window.xiaozhiScheduleDemoRuns;

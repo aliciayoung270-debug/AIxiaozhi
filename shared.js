@@ -128,13 +128,18 @@ function promptIcon(name) {
 }
 
 function renderPromptTemplates(category) {
-  const items = promptTemplates[category] || promptTemplates.featured;
   const grid = document.getElementById('promptGrid');
   if (!grid) return;
+  const { operationsCase } = window.xiaozhiProjects;
+  const showCase = selectedChatProject === operationsCase.projectId && category === 'featured';
+  const items = showCase
+    ? [operationsCase, ...promptTemplates.featured.slice(0, 2)]
+    : promptTemplates[category] || promptTemplates.featured;
   grid.innerHTML = '';
   items.forEach(item => {
     const button = document.createElement('button');
     button.className = 'prompt-template';
+    if (item === operationsCase) button.dataset.featureId = 'F011';
     button.type = 'button';
     button.innerHTML = `<span class="prompt-template-icon">${promptIcon(item.icon)}</span>
       <span><span class="prompt-template-title">${item.title}</span><span class="prompt-template-desc">${item.desc}</span></span>
@@ -236,6 +241,10 @@ function handleWelcomeSend() {
   const ta  = document.getElementById('welcomeInput');
   const val = ta.value.trim();
   if (!val) return;
+  if (selectedChatProject) {
+    sendProjectMessage(val);
+    return;
+  }
   if (window.conversationDemoSession?.send(val)) {
     ta.value = ''; autoResizeTextarea(ta); return;
   }
@@ -735,9 +744,92 @@ function bidItem(keyword, analysis, currentBid, suggestBid, pct, camp, group) {
   </div>`;
 }
 
+let selectedChatProject = '';
+let sendingProjectMessage = false;
+
+function sendProjectMessage(message) {
+  if (sendingProjectMessage) return;
+  const project = window.xiaozhiProjects.readProjects().find(item => item.id === selectedChatProject);
+  const status = document.getElementById('templateStatus');
+  if (!project) {
+    status.textContent = '项目已删除，请新建对话。';
+    return;
+  }
+  const target = new URL('requirements/dynamic-workbench/prototype.html', location.href);
+  const sessionId = crypto.randomUUID();
+  target.searchParams.set('project', project.id);
+  target.searchParams.set('session', sessionId);
+  target.searchParams.set('sidebar', document.documentElement.dataset.sidebarCollapsed === 'true' ? 'collapsed' : 'expanded');
+  try {
+    sessionStorage.setItem('xz-first-message-' + project.id + ':' + sessionId, message);
+    sendingProjectMessage = true;
+    location.assign(target.href);
+  } catch {
+    sendingProjectMessage = false;
+    status.textContent = '消息未发送，请重试。';
+  }
+}
+
+function initChatProjectPicker() {
+  const picker = document.getElementById('chatProject');
+  if (!picker) return;
+  if (new URLSearchParams(location.search).get('role') === 'member') {
+    (picker.closest('.ui-select') || picker).remove();
+    return;
+  }
+
+  const { key, readProjects } = window.xiaozhiProjects;
+  function refreshProjects() {
+    const projects = readProjects();
+    if (selectedChatProject) {
+      const project = projects.find(item => item.id === selectedChatProject);
+      if (project) document.getElementById('selectedProjectName').textContent = project.name;
+      else document.getElementById('templateStatus').textContent = '项目已删除，请新建对话。';
+      return;
+    }
+    picker.replaceChildren(picker.options[0], ...projects.map(project => new Option(project.name, project.id)));
+    if (!projects.length) {
+      const empty = new Option('暂无项目，请先在工作台新建', '');
+      empty.disabled = true;
+      picker.add(empty);
+    }
+    picker.selectedIndex = 0;
+  }
+  refreshProjects();
+  window.addEventListener('pageshow', event => {
+    if (event.persisted) {
+      if (sendingProjectMessage) {
+        sendingProjectMessage = false;
+        selectedChatProject = '';
+        renderPromptTemplates(document.querySelector('button.prompt-category.active').dataset.category);
+        document.getElementById('selectedProject').classList.add('hidden');
+        picker.closest('.ui-select').classList.remove('hidden');
+        document.getElementById('welcomeInput').value = '';
+      }
+      refreshProjects();
+    }
+  });
+  window.addEventListener('storage', event => {
+    if (event.key === key) refreshProjects();
+  });
+  picker.addEventListener('change', () => {
+    if (!picker.value || selectedChatProject) return;
+    selectedChatProject = picker.value;
+    if (selectedChatProject === window.xiaozhiProjects.operationsCase.projectId) {
+      document.querySelector('button.prompt-category[data-category="featured"]').click();
+    }
+    const name = document.getElementById('selectedProjectName');
+    name.textContent = picker.selectedOptions[0].textContent;
+    picker.closest('.ui-select').classList.add('hidden');
+    document.getElementById('selectedProject').classList.remove('hidden');
+    document.getElementById('welcomeInput').focus();
+  });
+}
+
 /* ─── Init ───────────────────────────────────────────────── */
 function initConversationPage() {
   initGreeting();
+  initChatProjectPicker();
   initPromptLibrary();
   syncUsageUI();
 
@@ -746,7 +838,7 @@ function initConversationPage() {
   if (wta) {
     wta.addEventListener('input', () => autoResizeTextarea(wta));
     wta.addEventListener('keydown', e => {
-      if (e.key === 'Enter' && !e.shiftKey) { e.preventDefault(); handleWelcomeSend(); }
+      if (e.key === 'Enter' && !e.shiftKey && !e.isComposing) { e.preventDefault(); handleWelcomeSend(); }
     });
   }
 
