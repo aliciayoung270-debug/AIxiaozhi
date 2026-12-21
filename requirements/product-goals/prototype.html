@@ -118,9 +118,9 @@ dialog.centered-modal .body{flex:0 1 auto;min-height:0;overscroll-behavior:conta
 <script>
 const $=id=>document.getElementById(id);
 const primaryFields=['ACOS目标','目标广告单量','目标广告销售额','目标日均花费'];
-const auxiliaryFields=['ACOS目标','计划月销量','目标广告销售额','目标日均花费','ACOS上限','CVR及格线','预算上限','TACOS','CPA','可售库存天数','可售库存件数'];
+const auxiliaryFields=[...primaryFields,'ACOS上限','CVR及格线','预算上限','TACOS','CPA','可售库存天数','可售库存件数'];
 const defs={'ACOS目标':'%','计划月销量':'件','目标销售额':'$','目标花费':'$','ACOS上限':'%','CVR及格线':'%','预算上限':'$','TACOS':'%','CPA':'$','可售库存天数':'天','可售库存件数':'件','目标广告单量':'单','目标广告销售额':'$','目标日均花费':'$'};
-const metricLabel=k=>({'ACOS目标':'目标ACOS','计划月销量':'目标销量','CVR及格线':'CVR基线',TACOS:'目标TACOS',CPA:'目标CPA','可售库存天数':'库存红线（可售库存天数）','可售库存件数':'库存红线（可售库存件数）'}[k]??k);
+const metricLabel=k=>({'目标广告单量':'目标广告月销量','目标广告销售额':'目标广告月销售额','ACOS目标':'目标ACOS','计划月销量':'目标销量','CVR及格线':'CVR基线',TACOS:'目标TACOS',CPA:'目标CPA','可售库存天数':'库存红线（可售库存天数）','可售库存件数':'库存红线（可售库存件数）'}[k]??k);
 const constraintKeys=['ACOS上限','CVR及格线','预算上限'];
 function goalRule(name,description,primary,constraints=constraintKeys){
  return {name,description,primary,constraints:[...constraints]};
@@ -198,7 +198,10 @@ for(const [id,goal] of Object.entries(oldCatalog??{})){
 }
 for(const goal of Object.values(catalog)){
  if(!goal.legacy && !primaryFields.includes(Object.keys(goal.primary)[0]))goal.primary={};
- if(!goal.legacy)goal.constraints=auxiliaryFields.filter(k=>goal.constraints.includes(k)&&!Object.hasOwn(goal.primary,k));
+ if(!goal.legacy){
+   const selected=new Set(goal.constraints.map(k=>k==='计划月销量'?'目标广告单量':k));
+   goal.constraints=auxiliaryFields.filter(k=>selected.has(k)&&!Object.hasOwn(goal.primary,k));
+ }
 }
 function goalName(id){return catalog[id]?.name??id}
 function escapeText(value){return String(value??'').replaceAll('&','&amp;').replaceAll('<','&lt;').replaceAll('>','&gt;')}
